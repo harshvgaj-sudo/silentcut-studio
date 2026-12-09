@@ -1,12 +1,12 @@
 /**
- * SilentCut Studio — Compliant Google AdSense Loader
+ * SilentCut Studio, Compliant Google AdSense Loader
  *
  * Guarantees:
  *   1. ZERO network calls in Electron Desktop mode (window.api defined).
  *   2. ZERO network calls on file:// or non-HTTP(S) contexts.
  *   3. Loads official adsbygoogle.js once on public web pages with ca-pub-9236563851006355.
  *   4. Only renders manual <ins class="adsbygoogle"> slots when a real numeric slot ID
- *      is configured in ads-config.js — otherwise collapses slot containers gracefully.
+ *      is configured in ads-config.js, otherwise collapses slot containers gracefully.
  *   5. Collapses cleanly if ads are blocked, unfilled, or offline.
  */
 

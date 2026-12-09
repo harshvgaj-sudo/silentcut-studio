@@ -1,5 +1,5 @@
 /**
- * SilentCut Studio — Exact Filmora 15 Silence Detection DSP Engine
+ * SilentCut Studio, Exact Filmora 15 Silence Detection DSP Engine
  *
  * Implements the reverse-engineered Filmora 15 algorithm:
  *   - 85 Hz 2nd-order Butterworth High-Pass Filter (blocks AC fan / desk rumble)

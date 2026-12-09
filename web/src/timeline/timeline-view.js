@@ -1,5 +1,5 @@
 /**
- * SilentCut Studio — Viewport-Virtualized Electric Azure Timeline Renderer
+ * SilentCut Studio, Viewport-Virtualized Electric Azure Timeline Renderer
  *
  * Key invariants:
  * - Canvas backing resolution is ALWAYS clientWidth * dpr (NEVER exceeds GPU texture limits even at 40x zoom!)
@@ -720,7 +720,7 @@ export class TimelineView {
       }
     }
 
-    // 3. Perceptual sqrt Waveform Bars — O(viewport) two-pointer coloring + max-pooling downsampling
+    // 3. Perceptual sqrt Waveform Bars, O(viewport) two-pointer coloring + max-pooling downsampling
     const peaks = this.state.visualPeaks;
     if (peaks && peaks.length > 0) {
       const visualRate = this.state.visualRate || 150;

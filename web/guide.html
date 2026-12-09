@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-adsense-account" content="ca-pub-9236563851006355" />
-  <title>Creator Guide to Jump-Cut Editing &amp; Silence Removal — SilentCut Studio</title>
+  <title>Creator Guide to Jump-Cut Editing &amp; Silence Removal | SilentCut Studio</title>
   <meta name="description" content="Complete technical guide to automatic silence detection, perceptual thresholds, 85 Hz speech high-pass filtering, softening buffers, and FCPXML/EDL round-trip editing." />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -34,7 +34,7 @@
     <p class="meta-updated">Updated December 2026 · Techy Vardhan Editorial Team</p>
 
     <p>
-      Manual rough-cutting is the single biggest time sink in talking-head YouTube videos, software tutorials, and podcasts. On an unedited 25-minute A-roll recording, creators routinely spend 40 to 60 minutes just razor-blading pauses, re-takes, and deep breaths before they ever touch color, motion graphics, or B-roll. Automating silence removal turns that hour into a 90-second review pass—provided the audio detector respects natural speech cadence.
+      Manual rough-cutting is the single biggest time sink in talking-head YouTube videos, software tutorials, and podcasts. On an unedited 25-minute A-roll recording, creators routinely spend 40 to 60 minutes just razor-blading pauses, re-takes, and deep breaths before they ever touch color, motion graphics, or B-roll. Automating silence removal turns that hour into a 90-second review pass, provided the audio detector respects natural speech cadence.
     </p>
 
     <div class="static-callout">
@@ -46,7 +46,7 @@
       Most editors display volume in decibels (dBFS), which can feel abstract when looking at a waveform. SilentCut Studio maps audio amplitude onto a perceptual square-root curve (`0%` to `100%`) so quiet syllables remain clearly legible on the timeline:
     </p>
     <ul>
-      <li><strong>15% (-32.9 dBFS):</strong> Ultra-sensitive. Keeps soft room acoustics and delicate whispers—ideal for untreated quiet rooms or narrative podcasts.</li>
+      <li><strong>15% (-32.9 dBFS):</strong> Ultra-sensitive. Keeps soft room acoustics and delicate whispers, ideal for untreated quiet rooms or narrative podcasts.</li>
       <li><strong>20% (-28.0 dBFS):</strong> Natural Podcast sweet spot. Removes long pauses without biting into soft breaths or trailing consonants like "s" and "t".</li>
       <li><strong>25% (-24.1 dBFS):</strong> Studio default for YouTube tutorials and tech commentary. Balances crisp pacing with zero clipped word endings.</li>
       <li><strong>30% – 38% (-20.9 to -16.8 dBFS):</strong> High-energy Shorts/Reels or noisier rooms where keyboard clicks and ambient traffic must be ignored.</li>
@@ -57,7 +57,7 @@
       Ceiling fans, air conditioners, distant street traffic, and desk vibrations concentrate their energy between 20 Hz and 80 Hz. Even when a pause sounds quiet to human ears, low-frequency rumble creates surprisingly tall peak excursions that fool simple threshold detectors into keeping empty stretches of silence.
     </p>
     <p>
-      SilentCut Studio applies a 2nd-order Butterworth high-pass filter tuned to 85 Hz prior to peak evaluation (while leaving your exported audio untouched!). Because intelligible speech fundamentals and vocal formants live above 85 Hz, enabling this filter produces dramatically cleaner cuts in home studios—and toggling it updates your detection instantly without re-decoding the media file.
+      SilentCut Studio applies a 2nd-order Butterworth high-pass filter tuned to 85 Hz prior to peak evaluation (while leaving your exported audio untouched!). Because intelligible speech fundamentals and vocal formants live above 85 Hz, enabling this filter produces dramatically cleaner cuts in home studios, and toggling it updates your detection instantly without re-decoding the media file.
     </p>
 
     <!-- Labelled Editorial Ad Slot (Collapses automatically if unconfigured or blocked) -->
@@ -69,11 +69,11 @@
     <h2>3. Choosing Minimum Duration &amp; Softening Buffer</h2>
     <h3>Minimum Duration (Seconds)</h3>
     <p>
-      <strong>Minimum Duration</strong> defines how long audio must stay below the Volume Threshold before it counts as a cuttable silence. Short pauses between words inside a sentence typically last 0.10 to 0.25 seconds—cutting those creates robotic "machine-gun" delivery. Setting Minimum Duration between <strong>0.40 s and 0.60 s</strong> for YouTube long-form preserves intra-sentence rhythm while cleanly deleting full stops, script-reading pauses, and long breaths.
+      <strong>Minimum Duration</strong> defines how long audio must stay below the Volume Threshold before it counts as a cuttable silence. Short pauses between words inside a sentence typically last 0.10 to 0.25 seconds, cutting those creates robotic "machine-gun" delivery. Setting Minimum Duration between <strong>0.40 s and 0.60 s</strong> for YouTube long-form preserves intra-sentence rhythm while cleanly deleting full stops, script-reading pauses, and long breaths.
     </p>
     <h3>Softening Buffer (Amber Padding Bands)</h3>
     <p>
-      Even when speech starts cleanly, consonants like "f", "s", and "h" begin quietly before the main vowel spikes. SilentCut's <strong>Softening Buffer</strong> expands every detected audible segment outward by your chosen padding (visualized as subtle warm amber edge bands on the waveform) and automatically merges adjacent speech clips whose buffers touch. Because expansion happens outward from speech—rather than shrinking silences inward—you never get stray dead-air stubs at the very beginning or end of your video.
+      Even when speech starts cleanly, consonants like "f", "s", and "h" begin quietly before the main vowel spikes. SilentCut's <strong>Softening Buffer</strong> expands every detected audible segment outward by your chosen padding (visualized as subtle warm amber edge bands on the waveform) and automatically merges adjacent speech clips whose buffers touch. Because expansion happens outward from speech, rather than shrinking silences inward, you never get stray dead-air stubs at the very beginning or end of your video.
     </p>
 
     <h2>4. Fine-Tuning Cuts on the Timeline</h2>

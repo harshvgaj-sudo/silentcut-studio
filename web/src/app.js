@@ -1,5 +1,5 @@
 /**
- * SilentCut Studio — Main Renderer / Web Studio Application
+ * SilentCut Studio, Main Renderer / Web Studio Application
  * Dual-Mode Architecture:
  *   - Electron Desktop Pro (Zero-OOM FFmpeg streaming + NVENC/libx264 chunked export, NO ads)
  *   - Public Web Studio (100% client-side WebAudio DSP + continuous MediaRecorder/WAV export)
@@ -363,7 +363,7 @@ function bindSlider(rangeEl, numEl, stateKey, decimals = 0) {
     if (state.hasAnalyzed) {
       state.paramsDirty = true;
       updateDetectButtonVisual();
-      el.timelineStatus.textContent = 'Parameters modified — click Restart to re-analyze cuts';
+      el.timelineStatus.textContent = 'Parameters modified, click Restart to re-analyze cuts';
     }
     timeline.render();
   };
@@ -393,7 +393,7 @@ el.chkSpeechFilter.addEventListener('change', () => {
   if (state.hasAnalyzed) {
     state.paramsDirty = true;
     updateDetectButtonVisual();
-    el.timelineStatus.textContent = '85 Hz Speech Filter toggled — click Restart to re-analyze';
+    el.timelineStatus.textContent = '85 Hz Speech Filter toggled, click Restart to re-analyze';
   }
   timeline.render();
 });
@@ -566,7 +566,7 @@ el.btnSplit.addEventListener('click', splitAtPlayhead);
 el.btnVisible.addEventListener('click', () => setTargetSegmentKeep(true));
 el.btnInvisible.addEventListener('click', () => setTargetSegmentKeep(false));
 
-// True Compact View (H) — collapses silent gaps using PlayTimeline mapping
+// True Compact View (H), collapses silent gaps using PlayTimeline mapping
 function toggleCompactView() {
   state.compactView = !state.compactView;
   el.btnCompactView.classList.toggle('active', state.compactView);
@@ -812,7 +812,7 @@ async function loadMedia({ file, filePath }) {
 
   // Extract Audio Waveform Peaks (Zero-OOM Node FFmpeg Stream in Electron / WebAudio in Browser)
   if (!state.hasAudio) {
-    el.timelineStatus.textContent = 'Mute video detected (no audio track) — manual Split & Cut available';
+    el.timelineStatus.textContent = 'Mute video detected (no audio track), manual Split & Cut available';
     state.segments = [{ start: 0, end: state.duration, keep: true, bufferLeft: 0, bufferRight: 0 }];
     state.hasAnalyzed = true;
     updateStatsAndButtons();
@@ -981,7 +981,7 @@ async function extractFilmstrip(srcUrl, token) {
       timeline.render();
     }
   } catch (_) {
-    // Filmstrip is progressive enhancement — never crash playback
+    // Filmstrip is progressive enhancement, never crash playback
   } finally {
     v.pause();
     v.src = '';
@@ -1249,7 +1249,7 @@ el.video.addEventListener('seeked', () => {
   timeline.render();
 });
 
-// Keyboard Shortcuts — Spacebar ALWAYS toggles Play/Pause even after clicking sliders/checkboxes/buttons!
+// Keyboard Shortcuts, Spacebar ALWAYS toggles Play/Pause even after clicking sliders/checkboxes/buttons!
 function isTextEntryTarget(target) {
   if (!target) return false;
   if (target.isContentEditable) return true;

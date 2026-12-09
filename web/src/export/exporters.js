@@ -1,5 +1,5 @@
 /**
- * SilentCut Studio — Browser & NLE Exporters
+ * SilentCut Studio, Browser & NLE Exporters
  *
  * - CMX 3600 EDL export (true FPS, * FROM CLIP NAME, revoked Blob URL)
  * - FCPXML v1.10 export (Premiere Pro, DaVinci Resolve, Final Cut Pro)
@@ -446,7 +446,7 @@ export async function exportInBrowser({
       rafId = requestAnimationFrame(keepDrawing);
     };
 
-    // Start MediaRecorder ONCE — never call pause()/resume()!
+    // Start MediaRecorder ONCE, never call pause()/resume()!
     recorder.start(250);
     rafId = requestAnimationFrame(keepDrawing);
 

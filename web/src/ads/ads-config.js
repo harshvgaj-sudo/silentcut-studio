@@ -1,5 +1,5 @@
 /**
- * SilentCut Studio — Google AdSense Configuration (Web Public Mode Only)
+ * SilentCut Studio, Google AdSense Configuration (Web Public Mode Only)
  *
  * Single explicit source of truth for AdSense publisher and unit configuration.
  * - Electron desktop mode NEVER loads ads or makes external requests.
