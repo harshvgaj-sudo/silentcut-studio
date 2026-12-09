@@ -1,0 +1,28 @@
+{
+  "name": "silent-cut-studio",
+  "version": "1.0.0",
+  "description": "Filmora-style Silence Detection & Auto-Cut Studio powered by FFmpeg & Perceptual DSP",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.techyvardhan.silentcut",
+    "productName": "SilentCut Studio",
+    "win": {
+      "target": "portable"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "styles.css",
+      "src/**/*"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}

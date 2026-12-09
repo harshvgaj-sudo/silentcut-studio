@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-adsense-account" content="ca-pub-9236563851006355" />
+  <title>SilentCut Studio — Automatic Silence Detection &amp; Jump-Cut Video Editor</title>
+  <meta name="description" content="Free local silence detection and automatic jump-cut video editor. Remove dead air from YouTube videos, podcasts, and Shorts right in your browser or Windows desktop app with 85 Hz speech filtering, perceptual waveform editing, and EDL/FCPXML export." />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    if (typeof window.api !== 'undefined') {
+      document.documentElement.classList.add('is-desktop');
+    }
+  </script>
+</head>
+<body>
+  <!-- Global Drag & Drop Overlay -->
+  <div id="global-drop-overlay" class="global-drop-overlay hidden" aria-hidden="true">
+    <div class="global-drop-box">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <h3>Drop media to load into SilentCut Studio</h3>
+      <p>MP4, MOV, MKV, WebM, MP3, WAV, M4A — processed 100% locally on your device</p>
+    </div>
+  </div>
+
+  <!-- Interactive Studio Workspace (Full 100vh in Desktop, First Screen in Web) -->
+  <div class="studio-app">
+    <!-- Top Title Bar -->
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <span class="title-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12h2M6 8v8M10 4v16M14 9v6M18 11v2M22 12h-1"/>
+          </svg>
+        </span>
+        <span class="window-title">Silence Detection</span>
+        <span id="runtime-badge" class="runtime-badge">Web Studio</span>
+      </div>
+
+      <div class="titlebar-right">
+        <input id="file-input-web" type="file" accept="video/*,audio/*" class="hidden" />
+        <button id="btn-open" class="f-btn f-btn-ghost" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Import Media
+        </button>
+        <button id="btn-export-edl" class="f-btn f-btn-ghost" type="button" disabled title="Export CMX 3600 EDL Cut List">Export EDL</button>
+        <button id="btn-export-fcpxml" class="f-btn f-btn-ghost" type="button" disabled title="Export FCPXML v1.10 for DaVinci Resolve, Final Cut Pro &amp; Premiere Pro">Export FCPXML</button>
+        <button id="btn-export" class="f-btn f-btn-primary" type="button" disabled>Finish and Export</button>
+      </div>
+    </header>
+
+    <!-- Main Upper Split: Left Settings Panel (310px) + Right Video Preview Stage -->
+    <main class="upper-stage">
+      <!-- Left: Setting Panel -->
+      <aside class="settings-panel">
+        <div class="settings-header">
+          <span class="settings-title">Setting</span>
+          <button id="btn-reset" class="icon-btn" type="button" title="Reset to Default Parameters">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Presets + One-Click Auto-Calibrate -->
+        <div class="preset-row" role="group" aria-label="Silence detection presets">
+          <button type="button" class="preset-chip" data-preset="youtube" title="YouTube Fast: 25% / 0.4s / 0.1s">YouTube</button>
+          <button type="button" class="preset-chip" data-preset="podcast" title="Natural Podcast: 20% / 0.7s / 0.18s">Podcast</button>
+          <button type="button" class="preset-chip" data-preset="shorts" title="Tight Shorts: 30% / 0.25s / 0.08s">Shorts</button>
+          <button type="button" id="btn-auto-calibrate" class="preset-chip preset-auto" disabled title="Auto-calibrate threshold from 15th/80th audio percentiles">Auto</button>
+        </div>
+
+        <!-- Pill Analyze / Restart Button -->
+        <div class="start-btn-wrap">
+          <button id="btn-detect" class="f-btn-start" type="button" disabled>Analyze</button>
+        </div>
+
+        <div class="param-list">
+          <!-- Volume Threshold (0..100 %, default 25) -->
+          <div class="param-block">
+            <div class="param-top">
+              <label for="threshold-range">Volume Threshold</label>
+              <span class="param-sub" id="threshold-db-hint">-24.1 dB</span>
+            </div>
+            <div class="param-row">
+              <input id="threshold-range" class="f-slider" type="range" min="0" max="100" step="1" value="25" />
+              <div class="num-box">
+                <input id="threshold-num" type="number" min="0" max="100" step="1" value="25" aria-label="Volume Threshold Percent" />
+                <span class="unit">%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Minimum Duration (0.0..5.0 S, default 0.5) -->
+          <div class="param-block">
+            <div class="param-top">
+              <label for="duration-range">Minimum Duration</label>
+              <span class="param-sub">Pause length</span>
+            </div>
+            <div class="param-row">
+              <input id="duration-range" class="f-slider" type="range" min="0" max="5" step="0.05" value="0.5" />
+              <div class="num-box">
+                <input id="duration-num" type="number" min="0" max="5" step="0.01" value="0.5" aria-label="Minimum Duration Seconds" />
+                <span class="unit">S</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Softening Buffer (0.0..5.0 S, default 0.1) -->
+          <div class="param-block">
+            <div class="param-top">
+              <label for="buffer-range">Softening Buffer</label>
+              <span class="param-sub">Amber padding</span>
+            </div>
+            <div class="param-row">
+              <input id="buffer-range" class="f-slider" type="range" min="0" max="5" step="0.01" value="0.1" />
+              <div class="num-box">
+                <input id="buffer-num" type="number" min="0" max="5" step="0.01" value="0.1" aria-label="Softening Buffer Seconds" />
+                <span class="unit">S</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <!-- Speech Filter, Playback & Hardware Options -->
+        <div class="options-block">
+          <label class="f-check" title="2nd-order 85 Hz Butterworth high-pass filter blocks AC fan and desk rumble">
+            <input id="chk-speech-filter" type="checkbox" checked />
+            <span>85 Hz Speech Filter</span>
+          </label>
+          <label class="f-check">
+            <input id="chk-skip-silence" type="checkbox" checked />
+            <span>Skip silent parts during preview</span>
+          </label>
+          <label class="f-check" id="nvenc-row">
+            <input id="chk-nvenc" type="checkbox" checked />
+            <span>NVIDIA NVENC</span>
+            <span id="nvenc-hint" class="nvenc-hint"></span>
+          </label>
+        </div>
+
+        <!-- 3-Stat Summary -->
+        <div class="summary-card">
+          <div class="sum-item">
+            <span class="sum-label">Original</span>
+            <strong id="stat-orig">00:00</strong>
+          </div>
+          <div class="sum-item">
+            <span class="sum-label">After Cut</span>
+            <strong id="stat-new" class="azure">00:00</strong>
+          </div>
+          <div class="sum-item">
+            <span class="sum-label">Saved</span>
+            <strong id="stat-saved" class="indigo-accent">0%</strong>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Preview Stage -->
+      <section class="player-stage">
+        <div id="drop-zone" class="drop-zone">
+          <div class="drop-card">
+            <div class="drop-ring">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="23 7 16 12 23 17 23 7"/>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+              </svg>
+            </div>
+            <h2>Drop your video or audio to remove silence</h2>
+            <p>100% local processing — perceptual waveform detection, live skip preview, zero uploads</p>
+            <button id="btn-drop-open" class="f-btn f-btn-primary" type="button">Choose Media File</button>
+          </div>
+        </div>
+
+        <div id="player-container" class="player-container hidden">
+          <div class="viewport-row">
+            <div class="video-viewport">
+              <video id="video-player" playsinline></video>
+
+              <!-- Sleek Audio Studio Hero (shown automatically for audio-only files) -->
+              <div id="audio-hero" class="audio-hero hidden">
+                <div class="audio-hero-icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18V5l12-2v13"/>
+                    <circle cx="6" cy="18" r="3"/>
+                    <circle cx="18" cy="16" r="3"/>
+                  </svg>
+                </div>
+                <div id="audio-hero-title" class="audio-hero-title">Audio Studio</div>
+                <div id="audio-hero-meta" class="audio-hero-meta">48.0 kHz · Stereo</div>
+                <div id="audio-hero-bars" class="audio-hero-bars" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div id="audio-hero-state" class="audio-hero-pill">Ready</div>
+              </div>
+
+              <div id="skip-indicator" class="skip-indicator hidden">Skipping Silence</div>
+            </div>
+
+            <!-- Live Perceptual / dB Level Meter Strip -->
+            <div class="level-meter-strip" title="Live Perceptual Level &amp; Threshold">
+              <div class="level-meter-track">
+                <div id="level-meter-fill" class="level-meter-fill" style="height: 0%"></div>
+                <div id="level-meter-thresh" class="level-meter-thresh" style="bottom: 25%"></div>
+              </div>
+              <span id="level-meter-db" class="level-meter-db">-inf</span>
+            </div>
+          </div>
+
+          <!-- Transport Bar -->
+          <div class="transport-bar">
+            <div class="transport-controls">
+              <button id="btn-prev-frame" class="t-btn" type="button" title="Previous Frame (Left Arrow)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              </button>
+              <button id="btn-play" class="t-btn t-btn-play" type="button" title="Play / Pause (Space)">
+                <svg id="icon-play" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <svg id="icon-pause" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              </button>
+              <button id="btn-stop" class="t-btn" type="button" title="Stop &amp; Return to Start">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="1"/></svg>
+              </button>
+              <button id="btn-next-frame" class="t-btn" type="button" title="Next Frame (Right Arrow)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+              </button>
+            </div>
+
+            <div class="transport-scrubber">
+              <input id="player-seek" class="f-slider" type="range" min="0" max="1000" value="0" aria-label="Playback Position" />
+            </div>
+
+            <select id="playback-rate" class="rate-select" aria-label="Playback Speed" title="Playback Speed">
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+
+            <div class="transport-time">
+              <span id="time-current" class="azure">00:00:00:00</span>
+              <span class="muted">/</span>
+              <span id="time-total" class="muted">00:00:00:00</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Full-Width Timeline Dock (235px) -->
+    <section class="timeline-dock" aria-label="Waveform and Filmstrip Timeline">
+      <div class="timeline-toolbar">
+        <div class="tb-left">
+          <button id="btn-undo" class="tb-icon-btn" type="button" title="Undo (Ctrl+Z)" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
+            </svg>
+          </button>
+          <button id="btn-redo" class="tb-icon-btn" type="button" title="Redo (Ctrl+Y)" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/>
+            </svg>
+          </button>
+          <span class="tb-sep"></span>
+          <button id="btn-split" class="tb-icon-btn" type="button" title="Split Clip at Playhead (S)" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+              <line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/>
+              <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+            </svg>
+            <span>Split (S)</span>
+          </button>
+          <button id="btn-visible" class="tb-icon-btn" type="button" title="Keep Selected / Active Clip (Y)" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span>Visible (Y)</span>
+          </button>
+          <button id="btn-invisible" class="tb-icon-btn" type="button" title="Cut / Hide Selected / Active Clip (N)" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+              <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+              <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+              <line x1="2" y1="2" x2="22" y2="22"/>
+            </svg>
+            <span>Invisible (N)</span>
+          </button>
+          <button id="btn-compact-view" class="tb-icon-btn" type="button" title="Collapse Silent Gaps into Compact Timeline (H)" disabled aria-pressed="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/>
+              <line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
+            <span>Compact View (H)</span>
+          </button>
+        </div>
+
+        <div class="tb-center">
+          <span id="timeline-status" class="muted">Import a video or audio file to analyze waveform</span>
+        </div>
+
+        <div class="tb-right">
+          <span class="legend-chip"><i class="swatch keep"></i>Audible</span>
+          <span class="legend-chip"><i class="swatch buffer"></i>Buffer</span>
+          <span class="legend-chip"><i class="swatch cut"></i>Silent</span>
+          <span class="tb-sep"></span>
+          <span id="zoom-label" class="muted zoom-label">1.0x</span>
+          <input id="zoom-range" class="f-slider zoom-slider" type="range" min="1" max="40" step="0.25" value="1" aria-label="Timeline Zoom" />
+          <button id="btn-zoom-fit" class="tb-icon-btn tb-fit-btn" type="button" title="Fit Entire Timeline">Fit</button>
+        </div>
+      </div>
+
+      <!-- Viewport-Virtualized Scrollable Timeline -->
+      <div id="timeline-scroll" class="timeline-scroll">
+        <div id="timeline-spacer" class="timeline-spacer">
+          <div id="timeline-sticky" class="timeline-sticky">
+            <canvas id="ruler-canvas" class="ruler-canvas"></canvas>
+            <canvas id="waveform-canvas" class="waveform-canvas"></canvas>
+            <div id="timeline-tooltip" class="timeline-tooltip hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Export Progress Modal -->
+    <div id="export-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="export-title">
+      <div class="modal-card">
+        <h3 id="export-title">Exporting Auto-Cut Media...</h3>
+        <div class="progress-track">
+          <div id="export-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <p id="export-status" class="muted">Initializing...</p>
+        <div class="modal-actions">
+          <button id="btn-cancel-export" class="f-btn f-btn-ghost" type="button">Cancel</button>
+          <button id="btn-show-folder" class="f-btn f-btn-primary hidden" type="button">Show in Folder</button>
+          <button id="btn-close-modal" class="f-btn f-btn-ghost hidden" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Below-the-Fold Editorial Publisher Hub (Public Web Mode Only — Hidden in Desktop Pro) -->
+  <div class="web-editorial-hub" id="editorial-hub">
+    <div class="editorial-container">
+      <section class="editorial-hero">
+        <span class="ed-kicker">Creator Audio &amp; Jump-Cut Reference</span>
+        <h1>Studio-Grade Silence Removal Directly in Your Browser</h1>
+        <p class="ed-lead">
+          SilentCut Studio pairs a perceptual square-root peak detector, an 85 Hz Butterworth speech filter, and a GPU-safe virtualized waveform timeline so creators can strip dead air from talking-head videos, podcasts, tutorials, and vertical Shorts without uploading raw footage to external servers.
+        </p>
+        <div class="ed-nav-pills">
+          <a href="#how-it-works">How Perceptual Detection Works</a>
+          <a href="#presets-guide">Recommended Settings</a>
+          <a href="#shortcuts-nle">Shortcuts &amp; NLE Export</a>
+          <a href="#privacy-architecture">100% Local Privacy</a>
+          <a href="#faq">FAQ</a>
+          <a href="guide.html" class="ed-pill-highlight">Full Creator Guide &rarr;</a>
+        </div>
+      </section>
+
+      <!-- Clearly Labelled Editorial Ad Container (Collapses cleanly when unconfigured/blocked) -->
+      <aside class="ad-slot-card" data-ad-slot="editorialTop" aria-label="Advertisement">
+        <span class="ad-label">Advertisement</span>
+        <div class="ad-slot-body"></div>
+      </aside>
+
+      <section id="how-it-works" class="editorial-section">
+        <h2>How Perceptual Silence Detection Works</h2>
+        <p>
+          Standard linear volume meters compress quiet speech nuances into the bottom 5% of the waveform, making it difficult to tell where breath noise ends and soft consonants begin. SilentCut Studio solves this by analyzing your audio across every channel independently (preventing stereo phase cancellation) and applying a perceptual square-root curve aligned 1:1 between the visual waveform and the cut detector.
+        </p>
+        <div class="ed-grid-3">
+          <article class="ed-card">
+            <h3>1. 85 Hz Butterworth Speech Filter</h3>
+            <p>
+              Before measuring silence, an optional 2nd-order 85 Hz Butterworth high-pass filter removes air-conditioner rumble, PC fan hum, and desk vibrations. Because human voice fundamentals and consonants sit above 85 Hz, background hum no longer tricks the detector into keeping dead air.
+            </p>
+          </article>
+          <article class="ed-card">
+            <h3>2. 40ms Frames &amp; 1:1 Visual Alignment</h3>
+            <p>
+              Audio is evaluated in 40-millisecond frames (25 frames/sec) alongside a 150-peaks/sec visual waveform. The dashed amber threshold guide sits on the exact same perceptual scale: when you drag the line up or down on the canvas, every bar above the line is kept and every quiet run longer than Minimum Duration is cut.
+            </p>
+          </article>
+          <article class="ed-card">
+            <h3>3. Softening Buffer Without Dead Stubs</h3>
+            <p>
+              Rather than shrinking silent gaps blindly—which can leave accidental micro-stubs at the start or end of a recording—SilentCut expands each verified speech clip outward by your Softening Buffer (shown as warm amber edge bands) and merges overlapping speech spans cleanly.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="presets-guide" class="editorial-section">
+        <h2>Recommended Settings for YouTube, Podcasts &amp; Shorts</h2>
+        <p>
+          Different speaking rhythms require different jump-cut pacing. Start with one of the built-in presets or click <strong>Auto</strong> to inspect your recording's 15th-percentile noise floor and 80th-percentile voice peaks automatically.
+        </p>
+        <div class="ed-table-wrap">
+          <table class="ed-table">
+            <thead>
+              <tr>
+                <th>Workflow</th>
+                <th>Volume Threshold</th>
+                <th>Minimum Duration</th>
+                <th>Softening Buffer</th>
+                <th>Best For</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>YouTube Fast</strong></td>
+                <td>25% (-24.1 dBFS)</td>
+                <td>0.40 s</td>
+                <td>0.10 s</td>
+                <td>Tech reviews, tutorials, screen recordings, and commentary with brisk energy.</td>
+              </tr>
+              <tr>
+                <td><strong>Natural Podcast</strong></td>
+                <td>20% (-28.0 dBFS)</td>
+                <td>0.70 s</td>
+                <td>0.18 s</td>
+                <td>Interviews, storytelling, and long-form narration where conversational cadence matters.</td>
+              </tr>
+              <tr>
+                <td><strong>Tight Shorts</strong></td>
+                <td>30% (-20.9 dBFS)</td>
+                <td>0.25 s</td>
+                <td>0.08 s</td>
+                <td>YouTube Shorts, Reels, and TikTok hooks requiring zero hesitation between phrases.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="shortcuts-nle" class="editorial-section">
+        <h2>Keyboard Shortcuts &amp; NLE Workflow</h2>
+        <p>
+          Review your automated cuts at up to 2x speed with <strong>Skip silent parts during preview</strong> enabled, toggle <strong>Compact View (H)</strong> to collapse every silent gap into a continuous rough cut, drag any cut seam horizontally to fine-tune timing, and export directly as video, lossless WAV, CMX 3600 EDL, or FCPXML v1.10.
+        </p>
+        <div class="ed-grid-2">
+          <div class="ed-card">
+            <h3>Essential Editing Shortcuts</h3>
+            <ul class="shortcut-list">
+              <li><kbd>Space</kbd> <span>Play or pause preview (auto-jumps out of silent gaps)</span></li>
+              <li><kbd>S</kbd> <span>Split the current clip cleanly at the playhead</span></li>
+              <li><kbd>Y</kbd> <span>Mark selected or active clip as Visible (Audible / Keep)</span></li>
+              <li><kbd>N</kbd> <span>Mark selected or active clip as Invisible (Silent / Cut)</span></li>
+              <li><kbd>H</kbd> <span>Toggle Compact View to collapse or expand silent gaps</span></li>
+              <li><kbd>Ctrl</kbd> + <kbd>Wheel</kbd> <span>Zoom timeline up to 40x centered under the cursor</span></li>
+              <li><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd> <span>Undo or redo manual splits, toggles, and seam trims</span></li>
+            </ul>
+          </div>
+          <div class="ed-card">
+            <h3>Non-Destructive NLE Round-Tripping</h3>
+            <p>
+              Editing multi-camera or color-graded footage in DaVinci Resolve, Adobe Premiere Pro, or Final Cut Pro? Click <strong>Export FCPXML</strong> or <strong>Export EDL</strong> to generate a frame-accurate cut list matching your source frame rate. Your editor links back to the original camera file with zero generation loss, letting you adjust transitions, B-roll, and captions on top of the cleaned speech track.
+            </p>
+            <p>
+              When exporting finished media directly from SilentCut Studio, every cut boundary automatically receives an 8-millisecond quarter-sine micro-fade to eliminate digital clicks and audio pops.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="privacy-architecture" class="editorial-section">
+        <h2>100% Local Privacy Architecture</h2>
+        <p>
+          Client interviews, unreleased product launches, and raw studio recordings should never sit on an unknown upload server. SilentCut Studio executes waveform extraction, silence detection, preview playback, EDL/FCPXML generation, and final media export entirely inside your local browser memory or Windows desktop runtime. Your video and audio files never leave your computer.
+        </p>
+      </section>
+
+      <!-- Second Clearly Labelled Below-the-Fold Editorial Ad Container -->
+      <aside class="ad-slot-card" data-ad-slot="editorialBottom" aria-label="Advertisement">
+        <span class="ad-label">Advertisement</span>
+        <div class="ad-slot-body"></div>
+      </aside>
+
+      <section id="faq" class="editorial-section">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Are my videos uploaded to the cloud when I use SilentCut Studio?</summary>
+            <p>No. All decoding, waveform peak analysis, silence interval calculation, and file export happen locally on your device. Even if you disconnect your internet after loading the web app, the editor continues working normally.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Why do cut boundaries stay pop-free on export?</summary>
+            <p>Hard audio cuts at non-zero waveform crossings cause audible clicks. SilentCut applies a 4-to-8 millisecond quarter-sine (qsin) micro-fade at the start and end of every kept speech clip in both the Desktop FFmpeg exporter and the browser audio/video exporter.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What is the difference between Web Studio and Desktop Pro?</summary>
+            <p>Web Studio runs right inside any modern Chromium/Edge/Firefox browser with instant WAV export for audio files, continuous MediaRecorder video export, and EDL/FCPXML timelines. The Windows Desktop Pro build adds zero-OOM FFmpeg streaming for multi-hour 4K recordings and hardware-accelerated NVIDIA NVENC (with automatic libx264 fallback) MP4 rendering.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do I prevent loud room tone or AC noise from breaking silence detection?</summary>
+            <p>Keep <strong>85 Hz Speech Filter</strong> checked, then click <strong>Auto</strong> to measure your recording's noise floor and active speech range. You can also drag the horizontal dashed amber threshold line directly up or down on the waveform until the room tone sits cleanly below the line.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      <div class="editorial-container footer-inner">
+        <div class="footer-brand">
+          <strong>SilentCut Studio</strong>
+          <span>Local-first silence detection &amp; jump-cut tool built by Techy Vardhan.</span>
+        </div>
+        <nav class="footer-links" aria-label="Site links">
+          <a href="guide.html">Creator Guide</a>
+          <a href="about.html">About</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="terms.html">Terms of Service</a>
+          <a href="contact.html">Contact</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

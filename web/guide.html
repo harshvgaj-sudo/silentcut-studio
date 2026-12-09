@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-adsense-account" content="ca-pub-9236563851006355" />
+  <title>Creator Guide to Jump-Cut Editing &amp; Silence Removal — SilentCut Studio</title>
+  <meta name="description" content="Complete technical guide to automatic silence detection, perceptual thresholds, 85 Hz speech high-pass filtering, softening buffers, and FCPXML/EDL round-trip editing." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="static-page">
+  <header class="static-header">
+    <a class="static-brand" href="index.html">
+      <span class="title-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12h2M6 8v8M10 4v16M14 9v6M18 11v2M22 12h-1"/>
+        </svg>
+      </span>
+      <span>SilentCut Studio</span>
+    </a>
+    <nav class="static-nav" aria-label="Main navigation">
+      <a href="index.html">Open Studio</a>
+      <a href="guide.html" class="active">Creator Guide</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main class="static-main">
+    <span class="ed-kicker">Workflow Handbook</span>
+    <h1>Creator Guide to Jump-Cut Editing &amp; Automatic Silence Removal</h1>
+    <p class="meta-updated">Updated December 2026 · Techy Vardhan Editorial Team</p>
+
+    <p>
+      Manual rough-cutting is the single biggest time sink in talking-head YouTube videos, software tutorials, and podcasts. On an unedited 25-minute A-roll recording, creators routinely spend 40 to 60 minutes just razor-blading pauses, re-takes, and deep breaths before they ever touch color, motion graphics, or B-roll. Automating silence removal turns that hour into a 90-second review pass—provided the audio detector respects natural speech cadence.
+    </p>
+
+    <div class="static-callout">
+      <strong>Quick Formula for Clean Jump-Cuts:</strong> Enable the <strong>85 Hz Speech Filter</strong>, click <strong>Auto</strong> to set the threshold above your room noise floor, use a <strong>0.10 s – 0.18 s Softening Buffer</strong> to protect initial plosives and trailing vowels, then preview in <strong>Compact View (H)</strong> at 1.5x speed before exporting.
+    </div>
+
+    <h2>1. Understanding Perceptual Thresholds (% vs dBFS)</h2>
+    <p>
+      Most editors display volume in decibels (dBFS), which can feel abstract when looking at a waveform. SilentCut Studio maps audio amplitude onto a perceptual square-root curve (`0%` to `100%`) so quiet syllables remain clearly legible on the timeline:
+    </p>
+    <ul>
+      <li><strong>15% (-32.9 dBFS):</strong> Ultra-sensitive. Keeps soft room acoustics and delicate whispers—ideal for untreated quiet rooms or narrative podcasts.</li>
+      <li><strong>20% (-28.0 dBFS):</strong> Natural Podcast sweet spot. Removes long pauses without biting into soft breaths or trailing consonants like "s" and "t".</li>
+      <li><strong>25% (-24.1 dBFS):</strong> Studio default for YouTube tutorials and tech commentary. Balances crisp pacing with zero clipped word endings.</li>
+      <li><strong>30% – 38% (-20.9 to -16.8 dBFS):</strong> High-energy Shorts/Reels or noisier rooms where keyboard clicks and ambient traffic must be ignored.</li>
+    </ul>
+
+    <h2>2. Why the 85 Hz Butterworth High-Pass Filter Matters</h2>
+    <p>
+      Ceiling fans, air conditioners, distant street traffic, and desk vibrations concentrate their energy between 20 Hz and 80 Hz. Even when a pause sounds quiet to human ears, low-frequency rumble creates surprisingly tall peak excursions that fool simple threshold detectors into keeping empty stretches of silence.
+    </p>
+    <p>
+      SilentCut Studio applies a 2nd-order Butterworth high-pass filter tuned to 85 Hz prior to peak evaluation (while leaving your exported audio untouched!). Because intelligible speech fundamentals and vocal formants live above 85 Hz, enabling this filter produces dramatically cleaner cuts in home studios—and toggling it updates your detection instantly without re-decoding the media file.
+    </p>
+
+    <!-- Labelled Editorial Ad Slot (Collapses automatically if unconfigured or blocked) -->
+    <aside class="ad-slot-card" data-ad-slot="guideInline" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <div class="ad-slot-body"></div>
+    </aside>
+
+    <h2>3. Choosing Minimum Duration &amp; Softening Buffer</h2>
+    <h3>Minimum Duration (Seconds)</h3>
+    <p>
+      <strong>Minimum Duration</strong> defines how long audio must stay below the Volume Threshold before it counts as a cuttable silence. Short pauses between words inside a sentence typically last 0.10 to 0.25 seconds—cutting those creates robotic "machine-gun" delivery. Setting Minimum Duration between <strong>0.40 s and 0.60 s</strong> for YouTube long-form preserves intra-sentence rhythm while cleanly deleting full stops, script-reading pauses, and long breaths.
+    </p>
+    <h3>Softening Buffer (Amber Padding Bands)</h3>
+    <p>
+      Even when speech starts cleanly, consonants like "f", "s", and "h" begin quietly before the main vowel spikes. SilentCut's <strong>Softening Buffer</strong> expands every detected audible segment outward by your chosen padding (visualized as subtle warm amber edge bands on the waveform) and automatically merges adjacent speech clips whose buffers touch. Because expansion happens outward from speech—rather than shrinking silences inward—you never get stray dead-air stubs at the very beginning or end of your video.
+    </p>
+
+    <h2>4. Fine-Tuning Cuts on the Timeline</h2>
+    <ol>
+      <li><strong>Drag the dashed amber threshold line vertically</strong> right on the waveform to watch silent masks expand or shrink in real time.</li>
+      <li><strong>Hover over any vertical cut seam</strong> until the horizontal trim cursor appears, then drag left or right to adjust a boundary to the exact syllable.</li>
+      <li><strong>Press S</strong> at the playhead to split a clip (useful when a cough or retake is inside an audible block), then press <strong>N</strong> to mark it Invisible (Silent) or <strong>Y</strong> to restore it as Visible (Audible).</li>
+      <li><strong>Press H for Compact View</strong> to collapse every silent gap on the timeline and scrub through your actual finished runtime.</li>
+    </ol>
+
+    <h2>5. Exporting: Direct Render vs. FCPXML &amp; EDL Round-Trip</h2>
+    <p>
+      Choose your export format based on where this footage sits in your production pipeline:
+    </p>
+    <ul>
+      <li><strong>Direct Video / Audio Export:</strong> Best for quick uploads, Loom-style walkthroughs, and solo podcasts. Every cut boundary receives an automatic 8-millisecond quarter-sine micro-fade to guarantee zero clicks or pops.</li>
+      <li><strong>Export FCPXML v1.10:</strong> Best for DaVinci Resolve, Final Cut Pro, and Premiere Pro. Imports as a native multi-clip timeline pointing directly to your original high-bitrate camera file with zero re-encoding loss.</li>
+      <li><strong>Export CMX 3600 EDL:</strong> Lightweight universal cut-list format for legacy NLEs and multi-track audio finishing tools.</li>
+    </ul>
+
+    <p style="margin-top: 28px;">
+      <a href="index.html" class="f-btn f-btn-primary" style="text-decoration:none; display:inline-flex;">Launch SilentCut Studio &rarr;</a>
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="editorial-container footer-inner">
+      <div class="footer-brand">
+        <strong>SilentCut Studio</strong>
+        <span>Local-first silence detection &amp; jump-cut tool built by Techy Vardhan.</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="index.html">Studio</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="src/ads/ads-loader.js"></script>
+</body>
+</html>

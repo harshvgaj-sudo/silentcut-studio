@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-adsense-account" content="ca-pub-9236563851006355" />
+  <title>About SilentCut Studio — Techy Vardhan</title>
+  <meta name="description" content="Learn about SilentCut Studio, a local-first automatic silence detection and jump-cut editor engineered by Harshvardhan (Techy Vardhan)." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="static-page">
+  <header class="static-header">
+    <a class="static-brand" href="index.html">
+      <span class="title-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12h2M6 8v8M10 4v16M14 9v6M18 11v2M22 12h-1"/>
+        </svg>
+      </span>
+      <span>SilentCut Studio</span>
+    </a>
+    <nav class="static-nav" aria-label="Main navigation">
+      <a href="index.html">Open Studio</a>
+      <a href="guide.html">Creator Guide</a>
+      <a href="about.html" class="active">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main class="static-main">
+    <span class="ed-kicker">About the Project</span>
+    <h1>Built for Creators Who Want Speed Without Cloud Uploads</h1>
+    <p class="meta-updated">SilentCut Studio · Created by Harshvardhan (Techy Vardhan)</p>
+
+    <p>
+      <strong>SilentCut Studio</strong> was engineered by <strong>Harshvardhan</strong>, creator of the <strong>Techy Vardhan</strong> YouTube channel and independent media software builder. After editing hundreds of technical explainers, screen-recorded tutorials, and vertical Shorts, it became clear that creators needed a fast, transparent silence-removal tool that behaves like a dedicated NLE workstation—without requiring monthly cloud subscriptions or uploading gigabytes of raw footage to remote servers.
+    </p>
+
+    <h2>Engineering Principles</h2>
+    <ul>
+      <li><strong>100% Local Execution:</strong> Every audio frame is analyzed inside your browser's Web Audio API or your local Windows FFmpeg runtime. Raw recordings never leave your device.</li>
+      <li><strong>Perceptual Audio Accuracy:</strong> Instead of naive linear amplitude averaging that suffers from stereo phase cancellation and room rumble, SilentCut uses per-channel peak extraction, an 85 Hz 2nd-order Butterworth speech high-pass filter, and a perceptual square-root curve aligned 1:1 with the timeline waveform.</li>
+      <li><strong>GPU-Safe Virtualized Timeline:</strong> The timeline canvas renders strictly to your visible viewport width, allowing smooth 40x zooming, drag-to-trim cut seams, live threshold line dragging, and Compact View previewing on modest laptops without exhausting GPU memory.</li>
+      <li><strong>Open NLE Interoperability:</strong> Whether you export finished video/WAV audio directly or take a non-destructive <strong>FCPXML v1.10</strong> / <strong>CMX 3600 EDL</strong> timeline into DaVinci Resolve, Adobe Premiere Pro, or Final Cut Pro, SilentCut stays out of your way and respects your source media.</li>
+    </ul>
+
+    <h2>Two Ways to Run SilentCut Studio</h2>
+    <p>
+      The <strong>Web Studio</strong> runs immediately in modern desktop browsers with zero installation, making it ideal for quick tutorials, podcasts, and cut-list generation. The <strong>Windows Desktop Pro</strong> companion packages the same studio workspace with zero-OOM FFmpeg waveform streaming, sequential batch encoding for multi-hour recordings, and NVIDIA NVENC GPU acceleration with automatic CPU fallback.
+    </p>
+
+    <div class="static-callout">
+      Have a workflow suggestion, codec edge case, or NLE compatibility request? Reach out on our <a href="contact.html">Contact &amp; Feedback page</a>.
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="editorial-container footer-inner">
+      <div class="footer-brand">
+        <strong>SilentCut Studio</strong>
+        <span>Local-first silence detection &amp; jump-cut tool built by Techy Vardhan.</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="index.html">Studio</a>
+        <a href="guide.html">Creator Guide</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="src/ads/ads-loader.js"></script>
+</body>
+</html>
